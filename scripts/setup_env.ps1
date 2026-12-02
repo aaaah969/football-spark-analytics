@@ -1,3 +1,7 @@
+# >> WRITTEN BY OUR TEAM. The original repo only explains macOS setup.
+# >> Spark is a Java program; PySpark is the Python remote control for it.
+# >> So on Windows we must tell it: where Java is, which Python to use, where to
+# >> put temp files, how much memory, and where winutils is (needed to write).
 # Windows environment for local PySpark. Dot-source it in each new terminal:
 #   . .\scripts\setup_env.ps1
 # Sets variables for this terminal session only. Nothing is changed system-wide.

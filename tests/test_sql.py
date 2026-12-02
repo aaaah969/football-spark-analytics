@@ -1,3 +1,8 @@
+# >> TESTS for transformations.py. Run all tests with:  pytest -q
+# >> Idea: build 7 fake events by hand where we KNOW the right answer
+# >> (team A: 3 shots, 1 goal, xG 0.8), run the real query, and assert the
+# >> numbers. local[1] = Spark on one core, enough for tiny data.
+# >> These run automatically on GitHub on every push (.github/workflows/tests.yml).
 """Unit tests for the analytical queries in src/transformations.py.
 
 These build a tiny in-memory Spark DataFrame (no cluster, no StatsBomb calls)

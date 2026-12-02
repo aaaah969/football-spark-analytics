@@ -1,3 +1,6 @@
+# >> TESTS for ingestion.py: only the command-line arguments and the column
+# >> list are checked (no download, no Spark). importlib loads src/ingestion.py
+# >> directly from its path, so src/ does not have to be an installed package.
 """Tests for src/ingestion.py that don't require a live Spark cluster."""
 
 import importlib.util

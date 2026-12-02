@@ -1,3 +1,32 @@
+# >> ===========================================================================
+# >> PROJECT A - BIG DATA | FILE 4 of 4 in the pipeline: MACHINE LEARNING (MLlib)
+# >> ===========================================================================
+# >> Goal: an "expected goals" (xG) model. For every shot, predict the
+# >> probability that it becomes a goal, from where and how it was taken.
+# >>
+# >> How the original works:
+# >>   shots -> label (goal = 1) + distance to goal -> one-hot encode play
+# >>   pattern and shot type -> VectorAssembler -> LogisticRegression
+# >>   -> random 80/20 split -> AUC, accuracy, F1.
+# >>
+# >> THE BIG PROBLEM (main thing we fix, plan item A-M4, Days 4-5):
+# >>   The features include "shot_statsbomb_xg", which is StatsBomb's own
+# >>   answer to the very question we are asking. The model mostly copies it,
+# >>   so the high AUC is borrowed, not learned. This is "target leakage".
+# >>   The repo's own docs/limitations.md admits it.
+# >>
+# >> Our version:
+# >>   - Remove shot_statsbomb_xg from the features; use it only as a
+# >>     BENCHMARK to compare against at the end.
+# >>   - Add geometry: distance AND shot angle (how wide the goal looks),
+# >>     body part, under pressure, first time, set piece type.
+# >>   - Split by MATCH, not by random shot, so shots from the same match are
+# >>     never in both train and test (another, smaller leak).
+# >>   - Compare LogisticRegression vs RandomForest vs GBT with CrossValidator.
+# >>   - Report calibration and Brier score: for xG, "a 0.3 shot scores 30% of
+# >>     the time" matters more than accuracy, because ~90% of shots miss
+# >>     (accuracy of "always miss" would already be ~90%).
+# >> ===========================================================================
 """
 MLlib model: predict whether a shot becomes a goal.
 
@@ -32,6 +61,9 @@ logger = logging.getLogger("ml_pipeline")
 
 # StatsBomb pitch is 120x80; the goal centre is at (120, 40).
 GOAL_X, GOAL_Y = 120.0, 40.0
+# >> In the pandas->Spark route, location arrives as the TEXT "[x, y]", so a
+# >> regular expression pulls out the two numbers. When we read raw JSON with
+# >> Spark, location is a real array and we can use location[0], location[1].
 LOCATION_RE = r"\[([0-9.]+), ([0-9.]+)\]"
 
 
@@ -54,6 +86,10 @@ def add_label_and_distance(events: DataFrame) -> DataFrame:
     ).withColumn(
         "shot_y", F.regexp_extract(F.col("location"), LOCATION_RE, 2).cast("double")
     )
+    # >> Pythagoras: distance = sqrt((120 - x)^2 + (40 - y)^2) in pitch units
+    # >> (StatsBomb pitch is 120 x 80 yards). Closer shots score more often.
+    # >> We will add the ANGLE too: a shot from the corner flag is close but
+    # >> sees almost none of the goal.
     return shots.withColumn(
         "distance_to_goal",
         F.sqrt(
@@ -65,6 +101,14 @@ def add_label_and_distance(events: DataFrame) -> DataFrame:
 
 def build_pipeline() -> Pipeline:
     """Assemble the feature + logistic-regression pipeline."""
+    # >> An MLlib Pipeline chains steps so the same steps run on train and
+    # >> test data:
+    # >>   StringIndexer  text category -> number ("Open Play" -> 0.0, ...)
+    # >>   OneHotEncoder  number -> 0/1 vector (no fake order between categories)
+    # >>   VectorAssembler all features -> one "features" vector column
+    # >>   LogisticRegression the classifier
+    # >> handleInvalid="keep" sends unseen categories to an extra bucket
+    # >> instead of crashing.
     play_idx = StringIndexer(
         inputCol="play_pattern", outputCol="play_pattern_idx", handleInvalid="keep"
     )
@@ -76,6 +120,8 @@ def build_pipeline() -> Pipeline:
         outputCols=["play_pattern_oh", "shot_type_oh"],
         handleInvalid="keep",
     )
+    # >> !!! LEAKAGE IS HERE: "shot_statsbomb_xg" is a feature. Our version
+    # >> deletes it from this list and adds shot_angle, body part, etc.
     assembler = VectorAssembler(
         inputCols=["shot_statsbomb_xg", "distance_to_goal",
                    "play_pattern_oh", "shot_type_oh"],
@@ -94,10 +140,17 @@ def train_and_evaluate(shots: DataFrame, seed: int = 42):
         .na.fill({"shot_statsbomb_xg": 0.0})
         .filter(F.col("distance_to_goal").isNotNull())
     )
+    # >> randomSplit mixes shots from the same match into train AND test.
+    # >> Our version splits by match_id (e.g. 80% of matches for training),
+    # >> and seed=42 keeps the split the same on every run.
     train, test = data.randomSplit([0.8, 0.2], seed=seed)
     model = build_pipeline().fit(train)
     preds = model.transform(test)
 
+    # >> AUC (area under the ROC curve): 0.5 = random guessing, 1.0 = perfect
+    # >> ranking of goals above misses. Accuracy and F1 look at hard yes/no
+    # >> predictions; with ~10% goals they are less meaningful than AUC,
+    # >> log-loss and Brier score (we add the last two).
     auc = BinaryClassificationEvaluator(
         labelCol="label", rawPredictionCol="rawPrediction",
         metricName="areaUnderROC",

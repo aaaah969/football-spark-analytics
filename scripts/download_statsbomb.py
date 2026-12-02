@@ -1,3 +1,9 @@
+# >> WRITTEN BY OUR TEAM (not in the original repo).
+# >> Fetches the raw JSON our Spark ingestion will read: 1 match list per season,
+# >> then 1 events file + 1 lineups file per match (415 matches -> 830 files,
+# >> about 1.2 GB). 8 threads download in parallel; each file is checked to be
+# >> valid JSON and saved under a temporary name first, so a crash never leaves
+# >> a broken file. Re-running skips finished files (resumable).
 """Polite, resumable downloader for StatsBomb Open Data (raw GitHub).
 
 Downloads matches, events and lineups for the seasons we analyse into

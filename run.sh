@@ -1,5 +1,8 @@
 #!/bin/bash
 set -e
+# >> Runs the 4 pipeline stages in order (macOS/Linux). On Windows use
+# >> scripts/run_windows.ps1, which does the same. set -e = stop at the first
+# >> failing stage. Each stage reads what the previous one wrote to ./output/.
 
 # Use python3 if available, otherwise fall back to python.
 PY=$(command -v python3 || command -v python)

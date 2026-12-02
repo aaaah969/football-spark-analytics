@@ -1,3 +1,7 @@
+# >> TESTS for the feature step of ml_pipeline.py (no model is trained).
+# >> A shot from (120, 40) is on the goal line -> distance 0; from (110, 40)
+# >> -> distance 10; a pass must be filtered out. We will add a test for the
+# >> new shot-angle feature in the same style (plan item A-S3).
 """Unit tests for src/ml_pipeline.py feature engineering (no model training)."""
 
 import importlib.util

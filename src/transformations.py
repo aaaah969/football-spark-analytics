@@ -1,3 +1,27 @@
+# >> ===========================================================================
+# >> PROJECT A - BIG DATA | FILE 2 of 4 in the pipeline: ANALYTICS
+# >> ===========================================================================
+# >> Input : the events (and matches) Parquet written by ingestion.py
+# >> Output: printed tables (shot efficiency, team stats, passing, trends, join)
+# >>
+# >> Every function takes a Spark DataFrame and returns a new one. That makes
+# >> each query easy to unit-test with tiny fake data (tests/test_sql.py).
+# >>
+# >> Spark ideas you will see here (be ready to explain them in the viva):
+# >>   - filter      = SQL WHERE
+# >>   - groupBy+agg = SQL GROUP BY with SUM/COUNT/AVG
+# >>   - F.when(cond, 1).otherwise(0) then F.sum(...) = "count rows where cond"
+# >>   - join        = SQL JOIN (goals_by_match joins events with match info)
+# >>   Spark plans these steps lazily and runs them in parallel on all cores.
+# >>
+# >> What WE will add (plan item A-M3, Day 3) as "gold" tables:
+# >>   - League table from match results (check: Leicester 81 points in 2015/16)
+# >>   - Home advantage (home vs away win %)
+# >>   - Rolling form over the last 5 matches with a WINDOW function
+# >>   - Per-90-minute player stats using the lineups (minutes played) join
+# >>   Shot efficiency below uses StatsBomb xG. That is OK here, because this
+# >>   is analysis (comparison), not a model input.
+# >> ===========================================================================
 """
 Analytical queries over the ingested La Liga 2020/21 event data.
 
@@ -37,6 +61,11 @@ def shot_efficiency_by_player(events: DataFrame, min_shots: int = 10) -> DataFra
     A positive xg_diff means the player scored more than their shot quality
     predicted (clinical finishing); negative means underperformance.
     """
+    # >> Keep only shots, then one row per (player, team):
+    # >>   shots    = number of shots
+    # >>   goals    = shots whose outcome is "Goal"
+    # >>   total_xg = sum of StatsBomb's goal probabilities for those shots
+    # >> xg_diff = goals - total_xg  (> 0: scored more than expected).
     shots = events.filter(F.col("type") == "Shot")
     agg = shots.groupBy("player", "team").agg(
         F.count("*").alias("shots"),
@@ -46,6 +75,8 @@ def shot_efficiency_by_player(events: DataFrame, min_shots: int = 10) -> DataFra
     agg = agg.withColumn(
         "conversion_pct", F.round(F.col("goals") / F.col("shots") * 100, 1)
     ).withColumn("xg_diff", F.round(F.col("goals") - F.col("total_xg"), 2))
+    # >> min_shots=10 hides players with too few shots: with 2 shots and 1
+    # >> goal a player would show 50% conversion, which means nothing.
     return agg.filter(F.col("shots") >= min_shots).orderBy(F.col("goals").desc())
 
 
@@ -81,6 +112,8 @@ def passing_analysis(events: DataFrame) -> DataFrame:
     In StatsBomb data a completed pass has a null `pass_outcome`; only
     incomplete/out/offside passes carry an outcome value.
     """
+    # >> Viva tip: in StatsBomb data a SUCCESSFUL pass has pass_outcome = null.
+    # >> So "completed" = count of passes where pass_outcome IS NULL.
     passes = events.filter(F.col("type") == "Pass")
     agg = passes.groupBy("team").agg(
         F.count("*").alias("passes"),
@@ -94,6 +127,9 @@ def passing_analysis(events: DataFrame) -> DataFrame:
 
 def event_trends_by_interval(events: DataFrame, minutes: int = 15) -> DataFrame:
     """Events, shots and goals bucketed into fixed-length match intervals."""
+    # >> floor(minute / 15) * 15 puts each event in a 15-minute bucket:
+    # >> minute 7 -> 0, minute 22 -> 15, minute 47 -> 45. Shows when in a match
+    # >> most shots and goals happen.
     bucketed = events.withColumn(
         "interval_start", (F.floor(F.col("minute") / minutes) * minutes).cast("int")
     )
@@ -111,6 +147,11 @@ def goals_by_match(events: DataFrame, matches: DataFrame) -> DataFrame:
         .groupBy("match_id")
         .agg(F.count("*").alias("goal_events"))
     )
+    # >> LEFT join: keep every match, even a 0-0 draw that has no goal events,
+    # >> then turn its missing goal count into 0. The matches table is tiny
+    # >> (one row per match), so Spark can BROADCAST it to every worker
+    # >> instead of shuffling the big events table. We will show this in the
+    # >> plan with .explain() as performance evidence (plan item A-S2).
     joined = matches.join(goals, on="match_id", how="left").fillna(0, ["goal_events"])
     return joined.select(
         "match_date", "home_team", "away_team", "home_score", "away_score",
@@ -163,6 +204,8 @@ def main(argv: list[str] | None = None) -> int:
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
 
+    # >> Reads the Parquet written by stage 1. Parquet stores the schema, so
+    # >> no column types have to be declared again here.
     spark = get_spark()
     events = spark.read.format(args.fmt).load(args.events_path)
     logger.info("Loaded %d events from %s", events.count(), args.events_path)

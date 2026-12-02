@@ -1,3 +1,19 @@
+# >> ===========================================================================
+# >> PROJECT A - BIG DATA | FILE 3 of 4 in the pipeline: STREAMING (simulated)
+# >> ===========================================================================
+# >> Football data from StatsBomb is historical, not live. To show Spark
+# >> Structured Streaming anyway, this file:
+# >>   1. splits the saved events into 12 JSON files in a "landing" folder,
+# >>   2. reads that folder as a STREAM, one file per micro-batch,
+# >>   3. keeps a running total of events / shots / goals per team,
+# >>   4. prints the updated table after each batch, then stops.
+# >> Think of it as replaying a season as if it arrived live.
+# >>
+# >> We keep this file mostly as it is (it is not a weak point). Viva words:
+# >>   micro-batch, checkpoint (where Spark remembers its progress),
+# >>   outputMode("complete") (re-print the whole result table each batch),
+# >>   trigger(availableNow=True) (process what is there, then finish).
+# >> ===========================================================================
 """
 Spark Structured Streaming job over the match-event data.
 
@@ -67,6 +83,9 @@ def run_stream(spark: SparkSession, landing_dir: str, checkpoint_dir: str) -> No
     if os.path.exists(checkpoint_dir):
         shutil.rmtree(checkpoint_dir)
 
+    # >> A stream needs a fixed schema up front (STREAM_SCHEMA), because Spark
+    # >> cannot scan future files to guess the columns.
+    # >> maxFilesPerTrigger=1 -> each micro-batch reads one new file.
     stream = (
         spark.readStream.schema(STREAM_SCHEMA)
         .option("maxFilesPerTrigger", 1)
