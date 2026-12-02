@@ -1,0 +1,24 @@
+name: Task
+description: A piece of planned work from the project plan
+labels: ["task"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What should exist when this is done?
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Definition of done
+      description: Checkable items
+      value: |
+        - [ ] ...
+        - [ ] Row added to WHAT_WE_CHANGED.md
+  - type: input
+    id: plan
+    attributes:
+      label: Plan reference
+      description: e.g. "A-M3" or "Day 4" from docs/PROJECT_PLAN.md

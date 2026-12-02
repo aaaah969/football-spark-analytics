@@ -15,6 +15,13 @@ Base project: [Senaye2003/soccer-spark-analysis](https://github.com/Senaye2003/s
 | 2026-12-02 | `WHAT_WE_CHANGED.md` (new) | This log | Track our own contributions | _…_ |
 | 2026-12-02 | git remotes | Team repo `aaaah969/football-spark-analytics` (private) is `origin`; original repo kept as `upstream` | Our own versioned copy, with original history and credit preserved | _…_ |
 | 2026-12-02 | `docs/PROJECT_PLAN.md` (new) | Team plan for both projects: repo choice, gap analysis, 10-day schedule, viva questions | Shared roadmap; one source of truth for the team | _…_ |
+| 2026-12-02 | `README.md` (rewritten); original moved to `docs/ORIGINAL_README.md` | New README: overview, feature status, architecture, structure, Windows/macOS quick start, troubleshooting, data terms, credits | A7: README with setup/run instructions and attribution; original kept for credit | _…_ |
+| 2026-12-02 | `CONTRIBUTING.md`, `.github/` templates (PR, task, bug) | Team workflow: branches, Conventional Commits, PR review, change-log rule | Organised teamwork; every change traceable for the viva | _…_ |
+| 2026-12-02 | `.github/workflows/tests.yml` (new) | CI: runs pytest with Java 17 + Python 3.11 on every push/PR | Proof the code runs on a clean machine (A7 reproducibility) | _…_ |
+| 2026-12-02 | `requirements.txt` | Version ranges; added pyarrow, plotly, streamlit, requests | Reproducible install; dashboard dependencies | _…_ |
+| 2026-12-02 | `.gitignore`, `.gitattributes` | Ignore raw/silver data, Spark metastore files and local config; normalise line endings | Keep data and clutter out of git | _…_ |
+| 2026-12-02 | `notebooks/*.ipynb` (5 files removed) | Deleted empty 2-byte placeholder notebooks from the original | They contained nothing (`{}`) and could not be opened | _…_ |
+| 2026-12-02 | `LICENSE` | Added a modifications copyright line; original notice kept | MIT requires keeping the original notice | _…_ |
 | | | | | |
 
 ## Environment changes outside the repo (not committed)
