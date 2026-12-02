@@ -13,7 +13,7 @@ Base project: [Senaye2003/soccer-spark-analysis](https://github.com/Senaye2003/s
 | 2026-12-02 | `scripts/run_windows.ps1` (new) | PowerShell version of `run.sh` that stops at the first failing stage | `run.sh` is bash-only (A7 run instructions) | _setup (AI-assisted), reviewed by …_ |
 | 2026-12-02 | `report/REPORT.md` (new) | Report skeleton with all required sections | A7 deliverable: report | _…_ |
 | 2026-12-02 | `WHAT_WE_CHANGED.md` (new) | This log | Track our own contributions | _…_ |
-| 2026-12-02 | git remotes | Team repo `aaaah969/football-spark-analytics` (private) is `origin`; original repo kept as `upstream` | Our own versioned copy, with original history and credit preserved | _…_ |
+| 2026-12-02 | git remotes | Team repo `aaaah969/football-spark-analytics` (public) is `origin`; original repo kept as `upstream` | Our own versioned copy, with original history and credit preserved | _…_ |
 | 2026-12-02 | `docs/PROJECT_PLAN.md` (new) | Team plan for both projects: repo choice, gap analysis, 10-day schedule, viva questions | Shared roadmap; one source of truth for the team | _…_ |
 | 2026-12-02 | `README.md` (rewritten); original moved to `docs/ORIGINAL_README.md` | New README: overview, feature status, architecture, structure, Windows/macOS quick start, troubleshooting, data terms, credits | A7: README with setup/run instructions and attribution; original kept for credit | _…_ |
 | 2026-12-02 | `CONTRIBUTING.md`, `.github/` templates (PR, task, bug) | Team workflow: branches, Conventional Commits, PR review, change-log rule | Organised teamwork; every change traceable for the viva | _…_ |
@@ -24,6 +24,7 @@ Base project: [Senaye2003/soccer-spark-analysis](https://github.com/Senaye2003/s
 | 2026-12-02 | `LICENSE` | Added a modifications copyright line; original notice kept | MIT requires keeping the original notice | _…_ |
 | 2026-12-02 | `scripts/download_statsbomb.py` (new) | Resumable, multi-threaded downloader for StatsBomb open data (PL 2015/16 + La Liga 2020/21 matches, events, lineups); atomic writes, retries, JSON validation; stdlib only | A1: scale from 35 to 415 matches; raw JSON is read by Spark directly instead of via pandas on the driver | _setup (AI-assisted), reviewed by …_ |
 | 2026-12-02 | `requirements-lock.txt` (new) | Exact versions from a working local install (`pip freeze`): pyspark 4.0.5, pandas 3.1.2, streamlit 1.68.0, statsbombpy 1.22.0 … | A7 reproducibility: everyone installs the same versions; tests pass locally (9/9, Java 21, Windows) | _setup (AI-assisted), reviewed by …_ |
+| 2026-12-02 | `WHAT_WE_CHANGED.md`, `docs/PROJECT_PLAN.md` | Repo visibility corrected from "private" to "public" | Team decided to keep the repos public; docs must match GitHub | _…_ |
 | | | | | |
 
 ## Environment changes outside the repo (not committed)

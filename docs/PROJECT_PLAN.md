@@ -754,7 +754,7 @@ st.write(f"80% range: €{lo:,.0f} – €{hi:,.0f}")
 ### 10-day schedule (maximum)
 
 **Status at day 0 (2 Dec 2026):**
-- Both repos are cloned, set up and pushed to the private team repos.
+- Both repos are cloned, set up and pushed to the public team repos.
 - winutils is installed and the Transfermarkt tables are downloaded.
 - Python packages are **not installed yet**; installing them needs a good network.
 
