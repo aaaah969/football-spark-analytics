@@ -14,6 +14,7 @@ Base project: [Senaye2003/soccer-spark-analysis](https://github.com/Senaye2003/s
 | 2026-12-02 | `report/REPORT.md` (new) | Report skeleton with all required sections | A7 deliverable: report | _…_ |
 | 2026-12-02 | `WHAT_WE_CHANGED.md` (new) | This log | Track our own contributions | _…_ |
 | 2026-12-02 | git remotes | Team repo `aaaah969/football-spark-analytics` (private) is `origin`; original repo kept as `upstream` | Our own versioned copy, with original history and credit preserved | _…_ |
+| 2026-12-02 | `docs/PROJECT_PLAN.md` (new) | Team plan for both projects: repo choice, gap analysis, 10-day schedule, viva questions | Shared roadmap; one source of truth for the team | _…_ |
 | | | | | |
 
 ## Environment changes outside the repo (not committed)
