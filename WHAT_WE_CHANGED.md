@@ -1,0 +1,23 @@
+# What we changed – Project A (Big Data)
+
+Base project: [Senaye2003/soccer-spark-analysis](https://github.com/Senaye2003/soccer-spark-analysis) (MIT), cloned at commit `6851aa6` (2026-06-19).
+
+**Rule:** every edit to this repo gets one row, added in the same commit as the edit. Newest at the bottom.
+- **Who:** the team member responsible.
+- **Why:** the reason, i.e. the requirement it serves (A1–A7) or the problem it fixes.
+- This log feeds section 8 of `report/REPORT.md` and answers the viva question "What did YOU change?"
+
+| Date | File | Change | Why | Who |
+|---|---|---|---|---|
+| 2026-12-02 | `scripts/setup_env.ps1` (new) | Windows environment script: JAVA_HOME, PYSPARK_PYTHON → venv, SPARK_LOCAL_DIRS=C:\sparktmp, 4 GB driver memory, 8 shuffle partitions, HADOOP_HOME | Original only documents macOS setup; Windows needs these to run Spark locally (A7 reproducibility) | _setup (AI-assisted), reviewed by …_ |
+| 2026-12-02 | `scripts/run_windows.ps1` (new) | PowerShell version of `run.sh` that stops at the first failing stage | `run.sh` is bash-only (A7 run instructions) | _setup (AI-assisted), reviewed by …_ |
+| 2026-12-02 | `report/REPORT.md` (new) | Report skeleton with all required sections | A7 deliverable: report | _…_ |
+| 2026-12-02 | `WHAT_WE_CHANGED.md` (new) | This log | Track our own contributions | _…_ |
+| 2026-12-02 | git remotes | Team repo `aaaah969/football-spark-analytics` (private) is `origin`; original repo kept as `upstream` | Our own versioned copy, with original history and credit preserved | _…_ |
+| | | | | |
+
+## Environment changes outside the repo (not committed)
+| Date | What | Why |
+|---|---|---|
+| 2026-12-02 | `.venv` with Python 3.11 + PySpark 4.0.x (Java 21 already installed) | PySpark 4 supports Java 17/21 |
+| 2026-12-02 | `C:\hadoop\bin\winutils.exe` + `hadoop.dll` (hadoop-3.3.6, from cdarlint/winutils; git blob hash checked against GitHub) | Spark needs them to write files on Windows |
