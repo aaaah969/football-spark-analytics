@@ -22,6 +22,8 @@ Base project: [Senaye2003/soccer-spark-analysis](https://github.com/Senaye2003/s
 | 2026-12-02 | `.gitignore`, `.gitattributes` | Ignore raw/silver data, Spark metastore files and local config; normalise line endings | Keep data and clutter out of git | _…_ |
 | 2026-12-02 | `notebooks/*.ipynb` (5 files removed) | Deleted empty 2-byte placeholder notebooks from the original | They contained nothing (`{}`) and could not be opened | _…_ |
 | 2026-12-02 | `LICENSE` | Added a modifications copyright line; original notice kept | MIT requires keeping the original notice | _…_ |
+| 2026-12-02 | `scripts/download_statsbomb.py` (new) | Resumable, multi-threaded downloader for StatsBomb open data (PL 2015/16 + La Liga 2020/21 matches, events, lineups); atomic writes, retries, JSON validation; stdlib only | A1: scale from 35 to 415 matches; raw JSON is read by Spark directly instead of via pandas on the driver | _setup (AI-assisted), reviewed by …_ |
+| 2026-12-02 | `requirements-lock.txt` (new) | Exact versions from a working local install (`pip freeze`): pyspark 4.0.5, pandas 3.1.2, streamlit 1.68.0, statsbombpy 1.22.0 … | A7 reproducibility: everyone installs the same versions; tests pass locally (9/9, Java 21, Windows) | _setup (AI-assisted), reviewed by …_ |
 | | | | | |
 
 ## Environment changes outside the repo (not committed)
@@ -29,3 +31,5 @@ Base project: [Senaye2003/soccer-spark-analysis](https://github.com/Senaye2003/s
 |---|---|---|
 | 2026-12-02 | `.venv` with Python 3.11 + PySpark 4.0.x (Java 21 already installed) | PySpark 4 supports Java 17/21 |
 | 2026-12-02 | `C:\hadoop\bin\winutils.exe` + `hadoop.dll` (hadoop-3.3.6, from cdarlint/winutils; git blob hash checked against GitHub) | Spark needs them to write files on Windows |
+| 2026-12-02 | Installed `requirements.txt` into `.venv` (`pip check`: no broken requirements) | Local runs and tests |
+| 2026-12-02 | `data/raw/` filled by `scripts/download_statsbomb.py` (git-ignored) | Raw input for the Spark pipeline |

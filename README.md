@@ -94,9 +94,10 @@ football-spark-analytics/
 git clone https://github.com/aaaah969/football-spark-analytics.git
 cd football-spark-analytics
 py -3.11 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt   # exact tested versions
 . .\scripts\setup_env.ps1          # sets JAVA_HOME, PYSPARK_PYTHON, memory, HADOOP_HOME
 .\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe scripts\download_statsbomb.py   # ~1.2 GB raw JSON into data\raw (resumable)
 .\scripts\run_windows.ps1          # full pipeline
 ```
 
@@ -105,9 +106,10 @@ py -3.11 -m venv .venv
 git clone https://github.com/aaaah969/football-spark-analytics.git
 cd football-spark-analytics
 python3.11 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-lock.txt
 export PYSPARK_SUBMIT_ARGS="--driver-memory 4g --conf spark.sql.shuffle.partitions=8 pyspark-shell"
 pytest -q
+python scripts/download_statsbomb.py
 bash run.sh
 ```
 
