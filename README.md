@@ -124,7 +124,7 @@ bash run.sh
 | `Python worker failed to connect back` | Dot-source `scripts/setup_env.ps1` so Spark uses the venv Python |
 | `OutOfMemoryError: Java heap space` | Raise `--driver-memory` in `setup_env.ps1` (e.g. `6g` on 16 GB RAM) |
 | pip `CERTIFICATE_VERIFY_FAILED` | `pip install --use-feature=truststore -r requirements.txt` |
-| statsbombpy / requests `CERTIFICATE_VERIFY_FAILED` (antivirus HTTPS scanning, e.g. Avast) | `..venvScriptspython.exe scriptsmake_ca_bundle.py`, then re-run `. .scriptssetup_env.ps1` |
+| statsbombpy / requests `CERTIFICATE_VERIFY_FAILED` (antivirus HTTPS scanning, e.g. Avast) | `.\.venv\Scripts\python.exe scripts\make_ca_bundle.py`, then re-run `. .\scripts\setup_env.ps1` |
 | `run_windows.ps1` stops on a Java `WARNING` line | Fixed: stages are judged by exit code only. Pull the latest version |
 
 </details>
