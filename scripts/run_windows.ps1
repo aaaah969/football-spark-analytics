@@ -12,8 +12,12 @@ $stages = @(
     @("src/streaming.py", "--events-path", "./output/events"),
     @("src/ml_pipeline.py", "--events-path", "./output/events")
 )
+# Spark and Java write normal log lines and warnings to stderr. Windows
+# PowerShell 5.1 turns stderr into errors, so with "Stop" a harmless Java
+# warning would kill the stage. Judge each stage by its exit code instead.
+$ErrorActionPreference = "Continue"
 foreach ($s in $stages) {
     Write-Host "`n=== $($s[0]) ===" -ForegroundColor Cyan
-    & $py @s
+    & $py @s 2>&1 | ForEach-Object { "$_" }
     if ($LASTEXITCODE -ne 0) { throw "Stage failed: $($s[0]) (exit $LASTEXITCODE)" }
 }

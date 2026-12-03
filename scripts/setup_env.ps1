@@ -36,6 +36,12 @@ if (Test-Path "C:\hadoop\bin\winutils.exe") {
     Write-Warning "C:\hadoop\bin\winutils.exe not found. Spark reads will work, but writing Parquet may fail on Windows."
 }
 
+# >> Antivirus HTTPS scanning (e.g. Avast) breaks downloads in `requests` with
+# >> CERTIFICATE_VERIFY_FAILED. If scripts\make_ca_bundle.py has been run, use its
+# >> bundle (certifi + Windows-trusted roots). Certificate checks stay ON.
+$CaBundle = Join-Path $ProjectRoot ".certs\ca-bundle.pem"
+if (Test-Path $CaBundle) { $env:REQUESTS_CA_BUNDLE = $CaBundle }
+
 Write-Host "JAVA_HOME      = $env:JAVA_HOME"
 Write-Host "PYSPARK_PYTHON = $env:PYSPARK_PYTHON"
 Write-Host "HADOOP_HOME    = $env:HADOOP_HOME"

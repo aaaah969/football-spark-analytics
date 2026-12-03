@@ -24,3 +24,6 @@ derby.log
 .vscode/
 .idea/
 .streamlit/secrets.toml
+
+# Machine-specific CA bundle (scripts/make_ca_bundle.py)
+.certs/
