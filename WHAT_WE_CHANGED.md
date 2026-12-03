@@ -26,6 +26,7 @@ Base project: [Senaye2003/soccer-spark-analysis](https://github.com/Senaye2003/s
 | 2026-12-02 | `requirements-lock.txt` (new) | Exact versions from a working local install (`pip freeze`): pyspark 4.0.5, pandas 3.1.2, streamlit 1.68.0, statsbombpy 1.22.0 … | A7 reproducibility: everyone installs the same versions; tests pass locally (9/9, Java 21, Windows) | _setup (AI-assisted), reviewed by …_ |
 | 2026-12-02 | `WHAT_WE_CHANGED.md`, `docs/PROJECT_PLAN.md` | Repo visibility corrected from "private" to "public" | Team decided to keep the repos public; docs must match GitHub | _…_ |
 | 2026-12-02 | `src/*.py`, `tests/*.py`, `run.sh`, `scripts/setup_env.ps1`, `scripts/download_statsbomb.py` | Added explanation comments (every added line starts with `# >>`): file headers with pipeline position, weak points and planned changes; inline notes on key Spark/ML ideas. No code changed | Every team member can explain any file in the viva; marks the code we will change (A-M1, A-M3, A-M4) | _setup (AI-assisted), reviewed by …_ |
+| 2026-12-03 | `scripts/download_statsbomb.py` | Retry when a connection drops mid-file (`IncompleteRead`); temp file name includes the process id | First full run lost 4 of 830 files (3 dropped connections, 1 clash between two runs at once); rerun completed all 830 | _setup (AI-assisted), reviewed by …_ |
 | | | | | |
 
 ## Environment changes outside the repo (not committed)
@@ -34,4 +35,4 @@ Base project: [Senaye2003/soccer-spark-analysis](https://github.com/Senaye2003/s
 | 2026-12-02 | `.venv` with Python 3.11 + PySpark 4.0.x (Java 21 already installed) | PySpark 4 supports Java 17/21 |
 | 2026-12-02 | `C:\hadoop\bin\winutils.exe` + `hadoop.dll` (hadoop-3.3.6, from cdarlint/winutils; git blob hash checked against GitHub) | Spark needs them to write files on Windows |
 | 2026-12-02 | Installed `requirements.txt` into `.venv` (`pip check`: no broken requirements) | Local runs and tests |
-| 2026-12-02 | `data/raw/` filled by `scripts/download_statsbomb.py` (git-ignored) | Raw input for the Spark pipeline |
+| 2026-12-03 | `data/raw/`: 415 matches (380 Premier League 2015/16 + 35 La Liga 2020/21), 830 files, 1.2 GB; all valid JSON. Spark reads 1,452,803 events in 36 s | Raw input for the Spark pipeline, verified |

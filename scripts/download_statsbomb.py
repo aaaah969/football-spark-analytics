@@ -22,7 +22,9 @@ StatsBomb" in the report and dashboard.
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
+import os
 import pathlib
 import sys
 import time
@@ -42,7 +44,10 @@ def fetch(url: str, retries: int = 6, timeout: int = 120) -> bytes:
             req = urllib.request.Request(url, headers=HEADERS)
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 return resp.read()
-        except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+        # >> IncompleteRead = the connection dropped halfway through a file
+        # >> (slow network). It is not a URLError, so it is listed explicitly.
+        except (urllib.error.URLError, TimeoutError, ConnectionError,
+                http.client.IncompleteRead) as exc:
             if isinstance(exc, urllib.error.HTTPError) and exc.code == 404:
                 raise
             if attempt == retries:
@@ -55,7 +60,9 @@ def fetch(url: str, retries: int = 6, timeout: int = 120) -> bytes:
 
 def save(path: pathlib.Path, data: bytes) -> None:
     json.loads(data)  # refuse to store anything that is not valid JSON
-    tmp = path.with_suffix(".json.part")
+    # >> The process id in the temp name stops two copies of this script that
+    # >> run at the same time from overwriting each other's temp file.
+    tmp = path.with_suffix(f".json.{os.getpid()}.part")
     tmp.write_bytes(data)
     tmp.replace(path)
 
